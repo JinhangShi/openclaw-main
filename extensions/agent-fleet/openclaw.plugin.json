@@ -1,0 +1,40 @@
+{
+  "id": "agent-fleet",
+  "enabledByDefault": false,
+  "activation": {
+    "onStartup": true,
+    "onCommands": ["fleet"]
+  },
+  "name": "Agent Fleet",
+  "description": "Task Flow-backed Planner, Developer, and Reviewer delivery harness.",
+  "contracts": {
+    "tools": ["agent_fleet"]
+  },
+  "commandAliases": [
+    {
+      "name": "fleet",
+      "kind": "runtime-slash",
+      "cliCommand": "fleet"
+    }
+  ],
+  "toolMetadata": {
+    "agent_fleet": {
+      "optional": true
+    }
+  },
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "plannerAgentId": { "type": "string", "minLength": 1 },
+      "developerAgentId": { "type": "string", "minLength": 1 },
+      "reviewerAgentId": { "type": "string", "minLength": 1 },
+      "baseBranch": { "type": "string", "minLength": 1 },
+      "qualityCommand": { "type": "string", "minLength": 1 },
+      "deployCommand": { "type": "string", "minLength": 1 },
+      "artifactsDirectory": { "type": "string", "minLength": 1 },
+      "maxReviewCycles": { "type": "integer", "minimum": 0, "maximum": 5 },
+      "agentTimeoutSeconds": { "type": "integer", "minimum": 30, "maximum": 3600 }
+    }
+  }
+}
