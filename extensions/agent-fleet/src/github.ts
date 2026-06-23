@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
 import { githubIssueSchema, type GitHubIssue } from "./contracts.js";
 
 const API_VERSION = "2022-11-28";
+const MOCK_ISSUE_ENV = "AGENT_FLEET_MOCK_ISSUE";
 
 type GitHubIssueLocation = {
   owner: string;
@@ -48,6 +50,16 @@ export class GitHubClient {
 
   async getIssue(issueUrl: string): Promise<GitHubIssue> {
     const location = parseIssueUrl(issueUrl);
+    const mockPath = process.env[MOCK_ISSUE_ENV];
+    if (mockPath) {
+      const mock = JSON.parse(readFileSync(mockPath, "utf8")) as Record<string, unknown>;
+      return githubIssueSchema.parse({
+        ...location,
+        title: String(mock.title ?? ""),
+        body: String(mock.body ?? ""),
+        url: issueUrl,
+      });
+    }
     const response = await this.fetchImpl(
       `https://api.github.com/repos/${encodeURIComponent(location.owner)}/${encodeURIComponent(location.repository)}/issues/${location.number}`,
       { headers: headers(this.token) },

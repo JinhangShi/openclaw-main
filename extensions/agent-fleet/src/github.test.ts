@@ -98,4 +98,34 @@ describe("GitHubClient", () => {
       "Issue URL must match",
     );
   });
+
+  it("loads a local mock issue when AGENT_FLEET_MOCK_ISSUE is set", async () => {
+    const fs = await import("node:fs");
+    const os = await import("node:os");
+    const path = await import("node:path");
+    const tmp = path.join(os.tmpdir(), `agent-fleet-mock-${Date.now()}.json`);
+    fs.writeFileSync(
+      tmp,
+      JSON.stringify({ title: "Local mock issue", body: "Mock body for offline demo." }),
+      "utf8",
+    );
+    const fetchImpl = vi.fn();
+    const client = new GitHubClient(fetchImpl, "test-token");
+    process.env.AGENT_FLEET_MOCK_ISSUE = tmp;
+    try {
+      await expect(
+        client.getIssue("https://github.com/acme/widget/issues/42"),
+      ).resolves.toMatchObject({
+        owner: "acme",
+        repository: "widget",
+        number: 42,
+        title: "Local mock issue",
+        body: "Mock body for offline demo.",
+      });
+      expect(fetchImpl).not.toHaveBeenCalled();
+    } finally {
+      delete process.env.AGENT_FLEET_MOCK_ISSUE;
+      fs.unlinkSync(tmp);
+    }
+  });
 });
